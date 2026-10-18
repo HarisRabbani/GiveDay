@@ -1,0 +1,31 @@
+# Version control
+.git
+.gitignore
+
+# Build output (rebuilt inside the image)
+**/target/
+**/node_modules/
+**/dist/
+
+# Environment / secrets
+.env
+.env.local
+.env.*.local
+
+# Runtime data
+data/
+
+# IDE / OS cruft
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+*.log
+
+# Docs and helper scripts not needed for the build
+docs/
+docker/
+
+# E2E tests and their artifacts
+e2e/

@@ -1,0 +1,105 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-giveday}
+      POSTGRES_USER: ${POSTGRES_USER:-giveday}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-giveday}
+    volumes:
+      - giveday-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-giveday} -d ${POSTGRES_DB:-giveday}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+    env_file: .env
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-default}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-giveday}
+      DB_USERNAME: ${DB_USERNAME:-giveday}
+      DB_PASSWORD: ${DB_PASSWORD:-giveday}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-10}
+      DB_INIT_FAIL_TIMEOUT_MS: ${DB_INIT_FAIL_TIMEOUT_MS:-60000}
+      APP_URL: ${APP_URL:-http://localhost:8080}
+      SERVER_PORT: 8080
+      SESSION_TIMEOUT: ${SESSION_TIMEOUT:-12h}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      UPLOAD_DIR: /app/data/uploads
+      MAX_UPLOAD_SIZE: ${MAX_UPLOAD_SIZE:-8MB}
+      MAX_REQUEST_SIZE: ${MAX_REQUEST_SIZE:-24MB}
+      MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-8388608}
+      MAX_IMAGES_PER_ENTITY: ${MAX_IMAGES_PER_ENTITY:-10}
+      MAX_IMAGE_DIMENSION: ${MAX_IMAGE_DIMENSION:-2000}
+      THUMBNAIL_DIMENSION: ${THUMBNAIL_DIMENSION:-480}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_AUTH: ${SMTP_AUTH:-false}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+      EMAIL_ENABLED: ${EMAIL_ENABLED:-true}
+      EMAIL_FROM: ${EMAIL_FROM:-no-reply@giveday.local}
+      EMAIL_FROM_NAME: ${EMAIL_FROM_NAME:-GiveDay}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+      CREATE_WITH_DUMMY_DATA: ${CREATE_WITH_DUMMY_DATA:-false}
+      ALLOW_DUMMY_DATA_IN_PRODUCTION: ${ALLOW_DUMMY_DATA_IN_PRODUCTION:-false}
+      DEMO_RANDOM_SEED: ${DEMO_RANDOM_SEED:-20240101}
+      FRONTEND_DEV_ORIGIN: ${FRONTEND_DEV_ORIGIN:-}
+      BCRYPT_STRENGTH: ${BCRYPT_STRENGTH:-12}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+      RATE_LIMIT_LOGIN: ${RATE_LIMIT_LOGIN:-10}
+      RATE_LIMIT_REGISTRATION: ${RATE_LIMIT_REGISTRATION:-5}
+      RATE_LIMIT_PASSWORD_RESET: ${RATE_LIMIT_PASSWORD_RESET:-5}
+      RATE_LIMIT_MESSAGES: ${RATE_LIMIT_MESSAGES:-20}
+      RATE_LIMIT_REPORTS: ${RATE_LIMIT_REPORTS:-10}
+      EMAIL_VERIFICATION_TTL: ${EMAIL_VERIFICATION_TTL:-PT48H}
+      PASSWORD_RESET_TTL: ${PASSWORD_RESET_TTL:-PT2H}
+      OPPORTUNITY_STALE_AFTER: ${OPPORTUNITY_STALE_AFTER:-P90D}
+      OPPORTUNITY_REMIND_BEFORE: ${OPPORTUNITY_REMIND_BEFORE:-P14D}
+      FRESHNESS_CRON: ${FRESHNESS_CRON:-0 15 2 * * *}
+      SAVED_SEARCH_CRON: ${SAVED_SEARCH_CRON:-0 0 7 * * *}
+      BOOKING_REMINDER_CRON: ${BOOKING_REMINDER_CRON:-0 30 6 * * *}
+      BOOKING_REMINDER_DAYS: ${BOOKING_REMINDER_DAYS:-7,1}
+      INVITATION_TTL_DAYS: ${INVITATION_TTL_DAYS:-21}
+      OPENAPI_ENABLED: ${OPENAPI_ENABLED:-true}
+    volumes:
+      - giveday-uploads:/app/data/uploads
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/actuator/health/readiness"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  # Local SMTP inbox for inspecting outgoing email during development.
+  # Only started with `docker compose --profile dev up`.
+  mailpit:
+    image: axllent/mailpit
+    profiles: ["dev"]
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+volumes:
+  giveday-postgres-data:
+  giveday-uploads:

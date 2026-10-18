@@ -1,0 +1,186 @@
+# Approximate centroids for UK towns, cities and postcode areas.
+#
+# Used to turn a typed location ("Manchester", "M1", "BS") into coordinates so that
+# radius search works without calling an external geocoding service. Coordinates are
+# approximate town-centre positions and are only ever used to seed a radius search,
+# never presented as a precise address.
+#
+# Format: name,postcodeArea,latitude,longitude
+London,,51.5074,-0.1278
+Manchester,M,53.4808,-2.2426
+Birmingham,B,52.4862,-1.8904
+Bristol,BS,51.4545,-2.5879
+Leeds,LS,53.8008,-1.5491
+Liverpool,L,53.4084,-2.9916
+Sheffield,S,53.3811,-1.4701
+Nottingham,NG,52.9548,-1.1581
+Cardiff,CF,51.4816,-3.1791
+Edinburgh,EH,55.9533,-3.1883
+Glasgow,G,55.8642,-4.2518
+Newcastle upon Tyne,NE,54.9783,-1.6178
+Leicester,LE,52.6369,-1.1398
+Coventry,CV,52.4068,-1.5197
+Bradford,BD,53.7960,-1.7594
+Stoke-on-Trent,ST,53.0027,-2.1794
+Wolverhampton,WV,52.5870,-2.1288
+Plymouth,PL,50.3755,-4.1427
+Southampton,SO,50.9097,-1.4044
+Reading,RG,51.4543,-0.9781
+Derby,DE,52.9225,-1.4746
+Portsmouth,PO,50.8198,-1.0880
+Brighton,BN,50.8225,-0.1372
+Northampton,NN,52.2405,-0.9027
+Luton,LU,51.8787,-0.4200
+Milton Keynes,MK,52.0406,-0.7594
+Norwich,NR,52.6309,1.2974
+Swansea,SA,51.6214,-3.9436
+Aberdeen,AB,57.1497,-2.0943
+Dundee,DD,56.4620,-2.9707
+Belfast,BT,54.5973,-5.9301
+York,YO,53.9600,-1.0873
+Oxford,OX,51.7520,-1.2577
+Cambridge,CB,52.2053,0.1218
+Exeter,EX,50.7184,-3.5339
+Bath,BA,51.3811,-2.3590
+Ipswich,IP,52.0567,1.1482
+Middlesbrough,TS,54.5742,-1.2350
+Sunderland,SR,54.9069,-1.3838
+Blackpool,FY,53.8175,-3.0357
+Bolton,BL,53.5769,-2.4282
+Preston,PR,53.7632,-2.7031
+Huddersfield,HD,53.6450,-1.7798
+Doncaster,DN,53.5228,-1.1285
+Rotherham,S,53.4302,-1.3568
+Wakefield,WF,53.6833,-1.4977
+Warrington,WA,53.3900,-2.5970
+Stockport,SK,53.4106,-2.1575
+Oldham,OL,53.5409,-2.1114
+Rochdale,OL,53.6097,-2.1561
+Salford,M,53.4875,-2.2901
+Wigan,WN,53.5450,-2.6318
+Chester,CH,53.1934,-2.8931
+Carlisle,CA,54.8951,-2.9441
+Lancaster,LA,54.0466,-2.8007
+Durham,DH,54.7753,-1.5849
+Harrogate,HG,53.9921,-1.5418
+Hull,HU,53.7676,-0.3274
+Grimsby,DN,53.5675,-0.0800
+Lincoln,LN,53.2307,-0.5406
+Chesterfield,S,53.2350,-1.4210
+Mansfield,NG,53.1449,-1.1969
+Peterborough,PE,52.5695,-0.2405
+Bedford,MK,52.1364,-0.4668
+Stevenage,SG,51.9017,-0.2019
+St Albans,AL,51.7520,-0.3360
+Watford,WD,51.6565,-0.3903
+Slough,SL,51.5105,-0.5950
+Guildford,GU,51.2362,-0.5704
+Woking,GU,51.3168,-0.5600
+Croydon,CR,51.3762,-0.0982
+Bromley,BR,51.4059,0.0148
+Dartford,DA,51.4465,0.2149
+Romford,RM,51.5812,0.1837
+Ilford,IG,51.5590,0.0741
+Enfield,EN,51.6521,-0.0810
+Harrow,HA,51.5806,-0.3420
+Uxbridge,UB,51.5463,-0.4785
+Twickenham,TW,51.4460,-0.3315
+Kingston upon Thames,KT,51.4123,-0.3007
+Sutton,SM,51.3618,-0.1945
+Southend-on-Sea,SS,51.5459,0.7077
+Chelmsford,CM,51.7356,0.4685
+Colchester,CO,51.8959,0.8919
+Canterbury,CT,51.2802,1.0789
+Maidstone,ME,51.2704,0.5227
+Tunbridge Wells,TN,51.1324,0.2637
+Crawley,RH,51.1091,-0.1872
+Worthing,BN,50.8179,-0.3728
+Chichester,PO,50.8365,-0.7792
+Basingstoke,RG,51.2665,-1.0873
+Winchester,SO,51.0632,-1.3080
+Bournemouth,BH,50.7192,-1.8808
+Poole,BH,50.7150,-1.9872
+Salisbury,SP,51.0688,-1.7945
+Swindon,SN,51.5558,-1.7797
+Gloucester,GL,51.8642,-2.2380
+Cheltenham,GL,51.8994,-2.0783
+Hereford,HR,52.0565,-2.7160
+Worcester,WR,52.1920,-2.2200
+Shrewsbury,SY,52.7069,-2.7527
+Telford,TF,52.6784,-2.4453
+Stafford,ST,52.8069,-2.1164
+Walsall,WS,52.5862,-1.9829
+Dudley,DY,52.5123,-2.0810
+Redditch,B,52.3068,-1.9450
+Rugby,CV,52.3705,-1.2647
+Bletchley,MK,51.9938,-0.7360
+Kettering,NN,52.3985,-0.7266
+Corby,NN,52.4914,-0.7003
+Loughborough,LE,52.7721,-1.2062
+Burton upon Trent,DE,52.8019,-1.6367
+Newark-on-Trent,NG,53.0766,-0.8130
+Scunthorpe,DN,53.5906,-0.6544
+Barnsley,S,53.5526,-1.4797
+Halifax,HX,53.7218,-1.8580
+Keighley,BD,53.8679,-1.9060
+Skipton,BD,53.9615,-2.0160
+Scarborough,YO,54.2830,-0.3990
+Whitby,YO,54.4863,-0.6133
+Darlington,DL,54.5235,-1.5590
+Hartlepool,TS,54.6892,-1.2120
+Gateshead,NE,54.9526,-1.6030
+Blyth,NE,55.1266,-1.5090
+Berwick-upon-Tweed,TD,55.7710,-2.0050
+Stirling,FK,56.1165,-3.9369
+Perth,PH,56.3950,-3.4308
+Inverness,IV,57.4778,-4.2247
+Paisley,PA,55.8456,-4.4239
+Kilmarnock,KA,55.6117,-4.4957
+Ayr,KA,55.4586,-4.6292
+Dumfries,DG,55.0709,-3.6033
+Falkirk,FK,56.0018,-3.7839
+Livingston,EH,55.8865,-3.5177
+Kirkcaldy,KY,56.1128,-3.1570
+Motherwell,ML,55.7894,-3.9920
+Hamilton,ML,55.7770,-4.0380
+Newport,NP,51.5842,-2.9977
+Wrexham,LL,53.0430,-2.9925
+Bangor,LL,53.2280,-4.1280
+Aberystwyth,SY,52.4153,-4.0829
+Carmarthen,SA,51.8558,-4.3110
+Merthyr Tydfil,CF,51.7489,-3.3786
+Bridgend,CF,51.5046,-3.5768
+Llandudno,LL,53.3241,-3.8276
+Londonderry,BT,54.9966,-7.3086
+Lisburn,BT,54.5162,-6.0580
+Newtownabbey,BT,54.6793,-5.9270
+Bangor (NI),BT,54.6538,-5.6680
+Truro,TR,50.2632,-5.0510
+Penzance,TR,50.1186,-5.5370
+Torquay,TQ,50.4619,-3.5253
+Taunton,TA,51.0147,-3.1003
+Yeovil,BA,50.9420,-2.6320
+Weston-super-Mare,BS,51.3458,-2.9770
+Barnstaple,EX,51.0800,-4.0580
+Newbury,RG,51.4014,-1.3230
+High Wycombe,HP,51.6287,-0.7482
+Aylesbury,HP,51.8156,-0.8084
+Hemel Hempstead,HP,51.7520,-0.4410
+Basildon,SS,51.5761,0.4887
+Harlow,CM,51.7720,0.1020
+Bury St Edmunds,IP,52.2450,0.7110
+Great Yarmouth,NR,52.6083,1.7300
+King's Lynn,PE,52.7520,0.3960
+Kidderminster,DY,52.3885,-2.2500
+Nuneaton,CV,52.5230,-1.4680
+Solihull,B,52.4118,-1.7776
+Sale,M,53.4240,-2.3220
+Southport,PR,53.6480,-3.0100
+Birkenhead,CH,53.3930,-3.0140
+St Helens,WA,53.4530,-2.7360
+Crewe,CW,53.0990,-2.4410
+Macclesfield,SK,53.2590,-2.1250
+Buxton,SK,53.2590,-1.9130
+Kendal,LA,54.3280,-2.7460
+Barrow-in-Furness,LA,54.1110,-3.2280
+Workington,CA,54.6420,-3.5450

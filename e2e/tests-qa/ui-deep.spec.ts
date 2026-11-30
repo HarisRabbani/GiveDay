@@ -1,15 +1,12 @@
 import { test, expect } from '@playwright/test';
 import { DEMO, signIn } from '../tests/support';
 
-
 /**
  * An opportunity whose organisation asks for notice, discovered at run time - ids change
  * on every reseed, so hardcoding one makes this spec a single-database artefact.
  */
 async function opportunityWithNotice(page: import('@playwright/test').Page) {
-  const search = await page.request
-    .get('/api/opportunities/search?pageSize=50')
-    .then((r) => r.json());
+  const search = await page.request.get('/api/opportunities/search?pageSize=50').then((r) => r.json());
   for (const card of search.results.items) {
     const detail = await page.request.get(`/api/opportunities/${card.id}`).then((r) => r.json());
     if (detail.minNoticeDays > 0) return detail;
@@ -39,9 +36,7 @@ test('bookable never contradicts the booking endpoint', async ({ page }) => {
   const notes: string[] = [];
   await signIn(page, DEMO.volunteer);
 
-  const search = await page.request
-    .get('/api/opportunities/search?pageSize=25')
-    .then((r) => r.json());
+  const search = await page.request.get('/api/opportunities/search?pageSize=25').then((r) => r.json());
 
   let checked = 0;
   const contradictions: string[] = [];
@@ -49,9 +44,7 @@ test('bookable never contradicts the booking endpoint', async ({ page }) => {
 
   for (const card of search.results.items) {
     const detail = await page.request.get(`/api/opportunities/${card.id}`).then((r) => r.json());
-    const slots = await page.request
-      .get(`/api/opportunities/${card.id}/slots`)
-      .then((r) => r.json());
+    const slots = await page.request.get(`/api/opportunities/${card.id}/slots`).then((r) => r.json());
 
     for (const slot of slots) {
       checked += 1;
@@ -66,7 +59,9 @@ test('bookable never contradicts the booking endpoint', async ({ page }) => {
         contradictions.push(`${card.id} ${slot.date} notice=${detail.minNoticeDays} days=${daysAway}`);
       }
       if (slot.bookable !== (slot.notBookableReason === null)) {
-        contradictions.push(`${card.id} ${slot.date} bookable=${slot.bookable} reason=${slot.notBookableReason}`);
+        contradictions.push(
+          `${card.id} ${slot.date} bookable=${slot.bookable} reason=${slot.notBookableReason}`,
+        );
       }
     }
   }
@@ -88,7 +83,9 @@ test('organisation can see the opportunities it posted', async ({ page }) => {
 
   await page.goto(`/org/${orgId}/opportunities`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(1500);
-  const api = await page.request.get(`/api/organisations/${orgId}/opportunities?pageSize=100`).then((r) => r.json());
+  const api = await page.request
+    .get(`/api/organisations/${orgId}/opportunities?pageSize=100`)
+    .then((r) => r.json());
   const body = await page.locator('body').innerText();
   notes.push(`API returns ${api.totalItems} opportunities`);
   const shown = api.items.filter((i: { title: string }) => body.includes(i.title));
@@ -98,7 +95,9 @@ test('organisation can see the opportunities it posted', async ({ page }) => {
 
   // Status filter round-trip.
   for (const status of ['DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'ARCHIVED']) {
-    const r = await page.request.get(`/api/organisations/${orgId}/opportunities?status=${status}`).then((x) => x.json());
+    const r = await page.request
+      .get(`/api/organisations/${orgId}/opportunities?status=${status}`)
+      .then((x) => x.json());
     notes.push(`  filter ${status}: ${r.totalItems}`);
   }
   log('ORG OPPORTUNITIES', notes);
@@ -108,7 +107,10 @@ test('organisation can see the opportunities it posted', async ({ page }) => {
 test('user-supplied markup is rendered as text, not HTML', async ({ page }) => {
   const notes: string[] = [];
   const dialogs: string[] = [];
-  page.on('dialog', (d) => { dialogs.push(d.message()); d.dismiss(); });
+  page.on('dialog', (d) => {
+    dialogs.push(d.message());
+    d.dismiss();
+  });
   await signIn(page, DEMO.volunteer);
 
   const convs = await page.request.get('/api/conversations').then((r) => r.json());
@@ -116,7 +118,9 @@ test('user-supplied markup is rendered as text, not HTML', async ({ page }) => {
   await page.goto(`/messages/${conv.id}`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(1500);
   const body = await page.locator('body').innerText();
-  notes.push(`thread renders the raw payload as visible text: ${body.includes('<img src=x onerror=alert(1)>')}`);
+  notes.push(
+    `thread renders the raw payload as visible text: ${body.includes('<img src=x onerror=alert(1)>')}`,
+  );
   notes.push(`injected <img> elements in the DOM: ${await page.locator('img[src="x"]').count()}`);
   notes.push(`javascript dialogs fired: ${dialogs.length}`);
   log('XSS RENDERING', notes);

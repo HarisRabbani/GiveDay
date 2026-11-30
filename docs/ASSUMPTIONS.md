@@ -6,14 +6,9 @@ that order, and stay consistent with the agreed architecture.
 
 ## Platform and versions
 
-- **Java 21 (LTS) with Spring Boot 3.3.5.** The specification asked for Java 21 unless
-  there was a compelling reason otherwise; there was not. Versions are pinned in
-  `backend/pom.xml`.
-- **PostgreSQL 16** for both runtime and Testcontainers-backed integration tests.
-- The build machine had only JDK 11 installed, so a portable Temurin JDK 21 was
-  provisioned at `C:\Users\Haris\tools\jdk21\jdk-21.0.12.1+1`. Maven must be invoked
-  with `JAVA_HOME` pointing at it. The Docker build is unaffected — it uses
-  `maven:3.9-eclipse-temurin-21`.
+- **Node.js 24, TypeScript and Express 5** for the API, scheduled jobs and SPA host.
+- **PostgreSQL 16** for runtime and integration tests. The Node migration runner retains
+  the Flyway history table and checksum behavior from the former Java backend.
 
 ## Identity and sessions
 
@@ -21,9 +16,8 @@ that order, and stay consistent with the agreed architecture.
   `localStorage`. Because the production topology is a single application container, an
   in-memory session store is sufficient and avoids introducing Redis. A multi-instance
   deployment would need a shared session store; that is a deliberate V1 boundary.
-- **BCrypt at strength 12** by default (configurable via `BCRYPT_STRENGTH`). Argon2 would
-  also have been acceptable; BCrypt is built into Spring Security with no extra
-  dependency. Tests drop the cost to 4 for speed.
+- **BCrypt at strength 12** by default (configurable via `BCRYPT_STRENGTH`). Tests lower
+  the work factor to 4 for speed.
 - **Email is unique case-insensitively**, enforced by a functional unique index on
   `lower(email)` rather than by lowercasing on write, so the address a user typed is
   preserved for display.
@@ -48,8 +42,8 @@ a caller cannot hold a token before they have a session; both are rate limited i
   column the application refreshes whenever an opportunity is saved; it concatenates the
   title, summary, description, organisation name and activity/cause labels. Keeping it as
   a maintained column (rather than a trigger or a generated column) means the search
-  document is defined in one place in Java and is easy to reason about.
-- **Geocoding is offline.** A bundled gazetteer (`backend/src/main/resources/uk-locations.csv`)
+  document is maintained by the TypeScript application.
+- **Geocoding is offline.** A bundled gazetteer (`backend/resources/uk-locations.csv`)
   maps UK town names and postcode areas to approximate centroids, so typing "Manchester"
   or "M1 4BT" centres a radius search without calling an external service. Coordinates are
   town-centre approximations and are never presented as a precise address. If a location
@@ -144,31 +138,23 @@ tables.
 
 These came out of running the assembled system rather than from reading the specification.
 
-- **Health does not depend on SMTP.** Spring Boot's mail health indicator reports DOWN
-  whenever the mail server is unreachable, which would have taken a perfectly functional
-  instance out of the load balancer and failed the Docker healthcheck. Email is best-effort
-  and already fails soft, so `management.health.mail.enabled` is `false`.
+- **Health does not depend on SMTP.** Email is best-effort and the application remains
+  ready when an optional mail service is unreachable.
 - **Session rotation only rotates an existing session.** `changeSessionId()` throws when
   there is no session yet, which is the normal case for a client's first request. Sign-in
   therefore creates a session when none exists and rotates one when it does; both paths end
   with an id an attacker cannot have planted.
-- **Nullable filter parameters are cast explicitly.** PostgreSQL cannot infer the type of a
-  bare `NULL` bind parameter, so `(:q is null or lower(x) like concat('%', :q, '%'))` fails
-  at runtime with `function lower(bytea) does not exist` — but only when the value really is
-  null. Every occurrence of such a parameter is wrapped in `cast(:q as String)`, and
-  `NullableFilterQueryTest` exercises each of those queries with the filter absent.
-- **DTOs copy lazy collections.** Handing Jackson a live Hibernate collection serialises it
-  after the transaction has closed. Mapping copies (`Set.copyOf(...)`) instead.
+- **Nullable filters are tested against PostgreSQL.** Optional query parameters are checked
+  with null and non-null values so driver type inference does not change query behavior.
+- **Response DTOs are explicit.** The API maps database rows to response objects so private
+  fields and moderation internals are exposed deliberately.
 - **The bootstrap administrator is empty by default.** `.env.example` ships it blank.
   Pre-setting it to `admin@giveday.local` made the bootstrap runner and the demo seed fight
   over the same account. The seed additionally adopts an existing account at that address
   rather than inserting a second one.
-- **Integration tests can use an external PostgreSQL.** Testcontainers remains the default,
-  but `GIVEDAY_TEST_DB_URL` points the suite at an already-running server, creating a
-  uniquely named throwaway database per JVM and dropping it afterwards. Some
-  Docker-on-Windows setups do not expose a daemon endpoint Testcontainers can discover, and
-  a developer should not be blocked from running the suite by that. Either way the tests run
-  against real PostgreSQL 16 from an empty schema; H2 is never used.
+- **Integration tests use an external PostgreSQL.** `GIVEDAY_TEST_DB_URL` points the suite
+  at an already-running server, where it creates a uniquely named throwaway database for
+  the run and drops it afterwards. Tests use PostgreSQL 16; H2 is not used.
 - **Required fields are marked outside the `<label>` element.** Putting the asterisk inside
   made the control's accessible name "Email address*". The asterisk is now a sibling marked
   `aria-hidden`, and `aria-required` carries the actual signal.

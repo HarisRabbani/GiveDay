@@ -1,15 +1,12 @@
 import { test, expect } from '@playwright/test';
 import { DEMO, signIn } from '../tests/support';
 
-
 /**
  * An opportunity whose organisation asks for notice, discovered at run time - ids change
  * on every reseed, so hardcoding one makes this spec a single-database artefact.
  */
 async function opportunityWithNotice(page: import('@playwright/test').Page) {
-  const search = await page.request
-    .get('/api/opportunities/search?pageSize=50')
-    .then((r) => r.json());
+  const search = await page.request.get('/api/opportunities/search?pageSize=50').then((r) => r.json());
   for (const card of search.results.items) {
     const detail = await page.request.get(`/api/opportunities/${card.id}`).then((r) => r.json());
     if (detail.minNoticeDays > 0) return detail;
@@ -34,12 +31,8 @@ test('a date inside the notice window is offered as unselectable, and says why',
   await page.goto(`/opportunities/${id}`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(1200);
 
-  const slots = await page.request
-    .get(`/api/opportunities/${id}/slots`)
-    .then((r) => r.json());
-  const tooSoon = slots.find(
-    (s: { notBookableReason: string | null }) => s.notBookableReason === 'TOO_SOON',
-  );
+  const slots = await page.request.get(`/api/opportunities/${id}/slots`).then((r) => r.json());
+  const tooSoon = slots.find((s: { notBookableReason: string | null }) => s.notBookableReason === 'TOO_SOON');
   notes.push(`slots: ${slots.length}, inside the notice window: ${tooSoon ? tooSoon.date : 'none'}`);
 
   // Nothing may be advertised as bookable inside the window - that was the original bug.

@@ -44,7 +44,13 @@ const fullSlot: OpportunitySlotResponse = {
 function renderPanel(slots: OpportunitySlotResponse[] = [openSlot]) {
   return render(
     <MemoryRouter initialEntries={['/opportunities/opp-1']}>
-      <BookingPanel opportunityId="opp-1" slots={slots} minGroupSize={1} maxGroupSize={10} minNoticeDays={0} />
+      <BookingPanel
+        opportunityId="opp-1"
+        slots={slots}
+        minGroupSize={1}
+        maxGroupSize={10}
+        minNoticeDays={0}
+      />
     </MemoryRouter>,
   );
 }

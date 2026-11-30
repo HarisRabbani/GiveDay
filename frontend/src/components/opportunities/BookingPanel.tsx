@@ -34,10 +34,7 @@ type FormValues = z.infer<typeof bookingRequestSchema>;
  * Why a date cannot be taken, in the volunteer's words. "Full" and "too soon" lead to
  * different next steps, so they must not both read as "Full".
  */
-const SLOT_UNAVAILABLE_LABELS: Record<
-  NonNullable<OpportunitySlotResponse['notBookableReason']>,
-  string
-> = {
+const SLOT_UNAVAILABLE_LABELS: Record<NonNullable<OpportunitySlotResponse['notBookableReason']>, string> = {
   PAST: 'Passed',
   CANCELLED: 'Cancelled',
   CLOSED: 'Closed',
@@ -162,8 +159,8 @@ export function BookingPanel({
           <legend className="mb-2 text-sm font-medium text-ink">Choose a date</legend>
           {minNoticeDays > 0 && (
             <p className="mb-2 text-xs text-ink-subtle">
-              This organisation needs at least {minNoticeDays}{' '}
-              {minNoticeDays === 1 ? 'day' : 'days'} notice, so nearer dates are shown as too soon.
+              This organisation needs at least {minNoticeDays} {minNoticeDays === 1 ? 'day' : 'days'} notice,
+              so nearer dates are shown as too soon.
             </p>
           )}
           {errors.slotId && (

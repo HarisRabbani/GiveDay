@@ -9,24 +9,52 @@ type Problem = { route: string; kind: string; detail: string };
  */
 const ROUTES: Record<string, string[]> = {
   volunteer: [
-    '/dashboard', '/profile', '/my/availability-posts', '/my/availability-posts/new',
-    '/my/bookings', '/my/bookings/upcoming', '/my/history', '/my/invitations',
-    '/messages', '/my/saved-opportunities', '/my/saved-organisations',
-    '/my/saved-searches', '/notifications', '/my/reviews',
-    '/account/security', '/account/notifications',
+    '/dashboard',
+    '/profile',
+    '/my/availability-posts',
+    '/my/availability-posts/new',
+    '/my/bookings',
+    '/my/bookings/upcoming',
+    '/my/history',
+    '/my/invitations',
+    '/messages',
+    '/my/saved-opportunities',
+    '/my/saved-organisations',
+    '/my/saved-searches',
+    '/notifications',
+    '/my/reviews',
+    '/account/security',
+    '/account/notifications',
   ],
   organisation: [
-    '/dashboard', '/profile',
-    '/org/{orgId}/dashboard', '/org/{orgId}/profile', '/org/{orgId}/verification',
-    '/org/{orgId}/members', '/org/{orgId}/opportunities', '/org/{orgId}/opportunities/new',
-    '/org/{orgId}/bookings', '/org/{orgId}/teams', '/org/{orgId}/volunteers',
-    '/org/{orgId}/invitations', '/org/{orgId}/reviews', '/org/{orgId}/freshness',
+    '/dashboard',
+    '/profile',
+    '/org/{orgId}/dashboard',
+    '/org/{orgId}/profile',
+    '/org/{orgId}/verification',
+    '/org/{orgId}/members',
+    '/org/{orgId}/opportunities',
+    '/org/{orgId}/opportunities/new',
+    '/org/{orgId}/bookings',
+    '/org/{orgId}/teams',
+    '/org/{orgId}/volunteers',
+    '/org/{orgId}/invitations',
+    '/org/{orgId}/reviews',
+    '/org/{orgId}/freshness',
     '/org/{orgId}/media',
   ],
   admin: [
-    '/dashboard', '/profile', '/admin', '/admin/organisations', '/admin/opportunities',
-    '/admin/availability-posts', '/admin/media', '/admin/reports', '/admin/reviews',
-    '/admin/users', '/admin/audit',
+    '/dashboard',
+    '/profile',
+    '/admin',
+    '/admin/organisations',
+    '/admin/opportunities',
+    '/admin/availability-posts',
+    '/admin/media',
+    '/admin/reports',
+    '/admin/reviews',
+    '/admin/users',
+    '/admin/audit',
   ],
 };
 
@@ -51,19 +79,25 @@ for (const [role, routes] of Object.entries(ROUTES)) {
       };
       const onResponse = (r: import('@playwright/test').Response) => {
         if (r.status() >= 400 && r.url().includes('/api/')) {
-          badResponses.push(`${r.status()} ${r.request().method()} ${new URL(r.url()).pathname}${new URL(r.url()).search}`);
+          badResponses.push(
+            `${r.status()} ${r.request().method()} ${new URL(r.url()).pathname}${new URL(r.url()).search}`,
+          );
         }
       };
       page.on('console', onConsole);
       page.on('response', onResponse);
 
-      await page.goto(route, { waitUntil: 'networkidle' }).catch((e) =>
-        problems.push({ route, kind: 'navigation', detail: String(e).slice(0, 200) }),
-      );
+      await page
+        .goto(route, { waitUntil: 'networkidle' })
+        .catch((e) => problems.push({ route, kind: 'navigation', detail: String(e).slice(0, 200) }));
       // Let lazy chunks + react-query settle.
       await page.waitForTimeout(1200);
 
-      const body = (await page.locator('body').innerText().catch(() => '')) ?? '';
+      const body =
+        (await page
+          .locator('body')
+          .innerText()
+          .catch(() => '')) ?? '';
 
       // Visible failure states the app renders itself.
       for (const marker of [

@@ -35,7 +35,8 @@ Content-Type: application/json
 Responds `200` with the current-user document and sets `GIVEDAY_SESSION`. The session id is
 rotated on sign-in, so a session fixed before authentication is discarded.
 
-Signing out is `POST /api/auth/logout` (handled by Spring Security's logout filter, `204`).
+Signing out is `POST /api/auth/logout` (`204`); the Node session store invalidates the
+current session.
 
 ### CSRF
 

@@ -1,7 +1,7 @@
 # GiveDay data model
 
 This document describes the schema defined in
-`backend/src/main/resources/db/migration/V1__initial_schema.sql`,
+`backend/db/migration/V1__initial_schema.sql`,
 `V2__reference_data.sql` and `V3__search_indexes.sql`, with `V4`-`V6` adding the booking duplicate guard, role moderation actions and waitlist promotion — 47 tables in total. It
 explains intent, not just structure; see those files for exact column
 definitions, and [`ARCHITECTURE.md`](./ARCHITECTURE.md) for how the schema is
@@ -11,7 +11,7 @@ Conventions used throughout: every primary key is an application-assigned
 `uuid`; every mutable table carries `created_at`/`updated_at` `timestamptz`
 columns and most carry an optimistic-locking `version bigint`; enumerated
 columns are `varchar` with a database `CHECK` constraint defining the
-permitted values, mapped in Java with `@Enumerated(EnumType.STRING)`.
+permitted values, validated against the matching TypeScript domain enumeration.
 
 <a id="coordinates"></a>
 **Coordinates.** Every location — organisations, opportunities, volunteer

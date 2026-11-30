@@ -1,5 +1,9 @@
 # GiveDay — exploratory QA findings
 
+> Historical audit report from the former Java backend. Its source paths and test totals
+> describe the application as examined in September 2026; current Node backend verification
+> is tracked in [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
+
 **Tested:** 19 September 2026
 **Target:** `http://localhost:8081` — `volunteeringapp-app-1` + `volunteeringapp-postgres-1`, seeded with demo data (102 users, 87 opportunities, 30 organisations)
 **Method:** feature inventory from `routes.tsx` and the 26 REST controllers, then API probing with curl (all three demo roles plus ten additional seeded accounts and two freshly registered accounts), and browser testing with Playwright/Chromium against the real UI.
